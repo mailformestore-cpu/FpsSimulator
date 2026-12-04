@@ -42,18 +42,28 @@ bool RunAutomatedSelfTest(
         SimInputState simInput{};
         simInput.viewportWidth = renderer.GetWidth();
         simInput.viewportHeight = renderer.GetHeight();
-        simInput.firePressed = 1;
 
+        // Tick 1: Close the default-open settings menu so gameplay input (firing) is active
+        simInput.menuTogglePressed = 1;
         world.Update(0.016f, renderer.GetWidth(), renderer.GetHeight(), simInput, false, 0.0f, 0.0f);
         renderer.BeginScene();
         renderer.RenderWorld(world.GetWorldState());
-
         SimFrameOutput frameOut{};
-        const SimStatusCode st = loader.TickAndRender(world.GetWorldState(), simInput, renderer.GetBackBufferRTV(), frameOut);
+        const SimStatusCode stMenu = loader.TickAndRender(world.GetWorldState(), simInput, renderer.GetBackBufferRTV(), frameOut);
+        renderer.EndScene(false);
+
+        // Tick 2: Fire a simulated projectile and verify BulletSim + AimTrainer stats
+        simInput.menuTogglePressed = 0;
+        simInput.firePressed = 1;
+        world.Update(0.016f, renderer.GetWidth(), renderer.GetHeight(), simInput, false, 0.0f, 0.0f);
+        renderer.BeginScene();
+        renderer.RenderWorld(world.GetWorldState());
+        const SimStatusCode stFire = loader.TickAndRender(world.GetWorldState(), simInput, renderer.GetBackBufferRTV(), frameOut);
         renderer.EndScene(false);
 
         SimStatsSnapshot stats{};
-        if (st == SIM_OK && loader.GetStats(stats) == SIM_OK && stats.shotsFired >= 1) {
+        if (stMenu == SIM_OK && stFire == SIM_OK && frameOut.menuOpen == 0 &&
+            loader.GetStats(stats) == SIM_OK && stats.shotsFired >= 1) {
             featureOk = true;
         }
         loader.Unload();
