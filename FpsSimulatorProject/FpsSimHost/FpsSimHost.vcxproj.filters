@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Common">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD02}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Common\SimApi.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="..\Common\SimTypes.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="include\DllLoader.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\HostRendererDX11.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\HostWindow.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\WorldSimulator.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\DllLoader.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\HostRendererDX11.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\HostWindow.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\Main.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\WorldSimulator.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+</Project>

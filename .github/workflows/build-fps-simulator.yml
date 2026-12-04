@@ -1,0 +1,130 @@
+name: Build FpsSimulator (x64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Build configuration (Debug, Release, or Both)"
+        required: false
+        default: "Both"
+        type: choice
+        options:
+          - Both
+          - Debug
+          - Release
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-x64:
+    name: Build & Test x64 (VS 2022 / MSBuild)
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild (Visual Studio 2022)
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build FpsSimulator.sln (x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          if (Test-Path "FpsSimulator.sln") {
+            $projRoot = (Get-Location).Path
+            $projRel = "."
+          } elseif (Test-Path "FpsSimulatorProject\FpsSimulator.sln") {
+            $projRoot = Join-Path (Get-Location).Path "FpsSimulatorProject"
+            $projRel = "FpsSimulatorProject"
+          } else {
+            Write-Error "Could not locate FpsSimulator.sln in repository root or FpsSimulatorProject\."
+          }
+
+          "PROJECT_ROOT=$projRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PROJECT_REL=$projRel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $slnPath = Join-Path $projRoot "FpsSimulator.sln"
+          $reqCfg = "${{ inputs.configuration }}"
+          if ([string]::IsNullOrWhiteSpace($reqCfg) -or $reqCfg -eq "Both") {
+            $configs = @("Debug", "Release")
+          } else {
+            $configs = @($reqCfg)
+          }
+
+          foreach ($cfg in $configs) {
+            Write-Host "=== Building $cfg|x64 ===" -ForegroundColor Cyan
+            msbuild $slnPath /m /p:Configuration=$cfg /p:Platform=x64 /v:minimal
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "MSBuild failed for $cfg|x64."
+            }
+
+            $outDir = Join-Path $projRoot "bin\x64\$cfg"
+            $dll = Join-Path $outDir "FpsSimCore.dll"
+            $exe = Join-Path $outDir "FpsSimHost.exe"
+            if (-not (Test-Path $dll) -or -not (Test-Path $exe)) {
+              Write-Error "Missing expected build outputs in $outDir"
+            }
+            Write-Host "Verified outputs: $dll and $exe" -ForegroundColor Green
+          }
+
+      - name: Run automated DLL reload & feature self-test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $projRoot = $env:PROJECT_ROOT
+          $reqCfg = "${{ inputs.configuration }}"
+          if ([string]::IsNullOrWhiteSpace($reqCfg) -or $reqCfg -eq "Both") {
+            $configs = @("Debug", "Release")
+          } else {
+            $configs = @($reqCfg)
+          }
+
+          foreach ($cfg in $configs) {
+            $exe = Join-Path $projRoot "bin\x64\$cfg\FpsSimHost.exe"
+            Write-Host "=== Running $cfg|x64 automated self-test ===" -ForegroundColor Yellow
+            $proc = Start-Process -FilePath $exe -ArgumentList "--automated-test" -Wait -PassThru
+            Write-Host "Exit code: $($proc.ExitCode)"
+            $report = Join-Path $projRoot "bin\x64\$cfg\logs\host_test_report.txt"
+            if (Test-Path $report) {
+              Get-Content $report
+            }
+            if ($proc.ExitCode -ne 0) {
+              Write-Error "Automated self-test failed for $cfg|x64 with exit code $($proc.ExitCode)."
+            }
+          }
+
+      - name: Upload Debug x64 artifacts
+        if: ${{ success() && (!inputs.configuration || inputs.configuration == 'Debug' || inputs.configuration == 'Both') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FpsSimulator-Debug-x64
+          if-no-files-found: error
+          path: |
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/FpsSimCore.dll
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/FpsSimCore.pdb
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/FpsSimHost.exe
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/FpsSimHost.pdb
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/config/**
+            ${{ env.PROJECT_REL }}/bin/x64/Debug/logs/**
+
+      - name: Upload Release x64 artifacts
+        if: ${{ success() && (!inputs.configuration || inputs.configuration == 'Release' || inputs.configuration == 'Both') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FpsSimulator-Release-x64
+          if-no-files-found: error
+          path: |
+            ${{ env.PROJECT_REL }}/bin/x64/Release/FpsSimCore.dll
+            ${{ env.PROJECT_REL }}/bin/x64/Release/FpsSimCore.pdb
+            ${{ env.PROJECT_REL }}/bin/x64/Release/FpsSimHost.exe
+            ${{ env.PROJECT_REL }}/bin/x64/Release/FpsSimHost.pdb
+            ${{ env.PROJECT_REL }}/bin/x64/Release/config/**
+            ${{ env.PROJECT_REL }}/bin/x64/Release/logs/**

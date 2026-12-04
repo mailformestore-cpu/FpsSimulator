@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Common">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Common\SimApi.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="..\Common\SimTypes.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="include\AimTrainerModule.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\BulletSimModule.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\ConfigManager.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\EspModule.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\FeatureManager.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\Logger.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\RendererDX11.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\ResourceManager.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\SimEngine.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\UiMenuModule.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\AimTrainerModule.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\BulletSimModule.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\ConfigManager.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\DllMain.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\EspModule.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\FeatureManager.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\Logger.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\RendererDX11.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\ResourceManager.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\SimEngine.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\SimExports.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\UiMenuModule.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+</Project>
